@@ -1,0 +1,16 @@
+{
+ "dataset": "amazon-photo",
+ "profile": {
+  "F": 0.8017,
+  "N": 0.8985,
+  "C": 0.2963,
+  "S": 0.7383
+ },
+ "homophily_adj": 0.7923,
+ "n": 7650,
+ "C": 8,
+ "spread": 0.6022,
+ "eligible": true,
+ "matched": "N:L",
+ "mismatched": "C:H"
+}

@@ -1,0 +1,23 @@
+# Full environment of the paper's runs (Linux, CUDA 12.1): everything except the GraphPFN training step, which uses env/pretrain.yml.
+# GraphPFN pins torch < 2.5 and DGL 2.4. Exact versions: env/lock-main.yml. For everything but A5, requirements.txt is enough.
+name: hoard
+channels:
+  - conda-forge
+  - dglteam/label/th24_cu121
+dependencies:
+  - python=3.11
+  - pip
+  - dglteam/label/th24_cu121::dgl=2.4.0.th24.cu121
+  - pip:
+      - numpy>=2.0
+      - pandas
+      - scipy
+      - matplotlib
+      - scikit-learn>=1.4
+      - joblib
+      - tqdm
+      - pyyaml
+      - huggingface-hub
+      - torch==2.4.0
+      - torch-geometric>=2.5
+      - graphpfn==0.1.1

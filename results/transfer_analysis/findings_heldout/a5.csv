@@ -1,0 +1,9 @@
+target,comparison,diff,lo95,hi95,se,splits_ahead,splits
+amazon-photo,matched - generic,0.1716,0.0997,0.25,0.0413,9.0,10
+lastfm-asia,matched - generic,1.6115,1.2885,1.8934,0.161,10.0,10
+average,matched - generic,0.8915,0.7317,1.0405,,,20
+amazon-photo,matched - mismatched,0.3742,0.2729,0.4853,0.0574,10.0,10
+lastfm-asia,matched - mismatched,0.0885,-0.2148,0.4213,0.1689,5.0,10
+average,matched - mismatched,0.2314,0.0732,0.4001,,,20
+amazon-photo,mismatched - generic,-0.2026,-0.2958,-0.1144,0.0495,0.0,10
+lastfm-asia,mismatched - generic,1.523,1.1328,1.8984,0.2078,10.0,10

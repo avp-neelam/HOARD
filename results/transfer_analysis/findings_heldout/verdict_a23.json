@@ -1,0 +1,22 @@
+{
+ "A2": {
+  "holds": true,
+  "views": {
+   "F": {
+    "align": true,
+    "vs_random": true
+   },
+   "N": {
+    "align": true,
+    "vs_random": true
+   },
+   "C": {
+    "align": true,
+    "vs_random": true
+   }
+  }
+ },
+ "A3": {
+  "holds": true
+ }
+}

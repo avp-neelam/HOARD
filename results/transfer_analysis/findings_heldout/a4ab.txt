@@ -1,0 +1,59 @@
+ budget task        ckpt  subgraphs  gain  lo95  hi95
+   0.01   C0       sup-C        178  1.08  0.66  1.47
+   0.01   F0       sup-F        185  1.33  0.90  1.77
+   0.01   N0       sup-N        187  1.80  1.41  2.22
+   0.01    R contrastive        200 -2.60 -3.42 -1.78
+   0.01    R     icl-all        200 -1.25 -1.71 -0.80
+   0.01    R      masked        200 -2.49 -3.29 -1.72
+   0.01    R      random        200  0.77  0.33  1.22
+   0.01    R       sup-C        200 -5.59 -6.44 -4.77
+   0.01    R       sup-F        200 -3.31 -4.23 -2.44
+   0.01    R       sup-N        200  0.11 -0.63  0.83
+   0.01    R     sup-all        200 -1.59 -2.14 -1.08
+   0.10   C0       sup-C        178  2.80  2.47  3.13
+   0.10   F0       sup-F        185  2.69  2.34  3.04
+   0.10   N0       sup-N        187  3.29  2.94  3.65
+   0.10    R contrastive        200 -1.42 -1.75 -1.11
+   0.10    R     icl-all        200 -0.51 -0.69 -0.33
+   0.10    R      masked        200 -1.68 -1.99 -1.39
+   0.10    R      random        200 -0.12 -0.31  0.05
+   0.10    R       sup-C        200 -2.31 -2.67 -1.97
+   0.10    R       sup-F        200 -1.20 -1.59 -0.82
+   0.10    R       sup-N        200 -0.05 -0.30  0.21
+   0.10    R     sup-all        200 -0.58 -0.74 -0.41
+   1.00   C0       sup-C        178  2.63  2.26  3.00
+   1.00   F0       sup-F        185  3.02  2.62  3.41
+   1.00   N0       sup-N        187  3.39  3.05  3.73
+   1.00    R contrastive        200 -0.43 -0.63 -0.22
+   1.00    R     icl-all        200 -0.21 -0.40 -0.01
+   1.00    R      masked        200 -0.78 -1.00 -0.57
+   1.00    R      random        200 -0.03 -0.21  0.16
+   1.00    R       sup-C        200 -0.99 -1.23 -0.77
+   1.00    R       sup-F        200 -0.58 -0.84 -0.32
+   1.00    R       sup-N        200 -0.22 -0.42 -0.00
+   1.00    R     sup-all        200 -0.25 -0.43 -0.06
+
+real labels, 10%, gain by dataset
+ ckpt          contrastive  icl-all  masked  random  sup-C  sup-F  sup-N  sup-all
+dataset                                                                         
+actor                0.37    -1.08   -1.36    0.99  -1.59  -1.26  -1.73    -1.47
+amazon-photo        -1.80    -0.28   -1.12    0.10  -1.49  -0.65  -0.45    -0.21
+citeseer            -3.16    -1.07   -2.90    0.05  -4.47  -2.87  -0.10    -1.13
+coauthor-cs         -0.68    -0.25   -2.52    0.02  -3.74   1.79  -1.65    -0.84
+facebook            -1.62    -0.52   -1.63   -0.26  -2.60  -1.83   0.27    -0.57
+lastfm-asia         -3.73    -1.62   -4.42   -1.84  -4.99  -5.27   2.53    -1.01
+minesweeper         -0.45     0.58    0.62   -0.07   0.70   0.46   0.13     0.51
+tolokers            -0.28     0.19   -0.13    0.03  -0.27   0.04   0.60     0.11
+
+teacher labels, 10%, matched gain by dataset
+ task            C0    F0    N0
+dataset                       
+actor         1.93  4.03  3.51
+amazon-photo  2.79  2.93  3.33
+citeseer      5.20  3.48  1.96
+coauthor-cs   3.05  3.10  2.25
+facebook      2.60  2.05  2.65
+lastfm-asia   3.57  3.50  4.04
+minesweeper   0.22  0.09  3.85
+tolokers      1.47  1.28  4.89
+{"A4a": {"holds": true, "views": {"F": true, "N": true, "C": true}}, "A4b": {"holds": true, "above_half_point": {"contrastive": false, "icl-all": false, "masked": false, "random": false, "sup-C": false, "sup-F": false, "sup-N": false, "sup-all": false}}}

@@ -1,0 +1,16 @@
+{
+ "dataset": "wiki-cs",
+ "profile": {
+  "F": 0.597,
+  "N": 0.7234,
+  "C": 0.1733,
+  "S": 0.5388
+ },
+ "homophily_adj": 0.6157,
+ "n": 11701,
+ "C": 10,
+ "spread": 0.5501,
+ "eligible": true,
+ "matched": "N:L",
+ "mismatched": "C:H"
+}

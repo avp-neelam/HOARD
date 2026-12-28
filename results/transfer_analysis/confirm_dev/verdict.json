@@ -1,0 +1,51 @@
+{
+ "H1": {
+  "holds": true,
+  "detail": {
+   "val-select": {
+    "sup-all-x3": {
+     "synthetic": true,
+     "real": true
+    },
+    "sup-all": {
+     "synthetic": true,
+     "real": true
+    }
+   },
+   "mix-val": {
+    "sup-all-x3": {
+     "synthetic": true,
+     "real": true
+    },
+    "sup-all": {
+     "synthetic": true,
+     "real": true
+    }
+   }
+  }
+ },
+ "H2": {
+  "holds": true,
+  "detail": {
+   "val-select": {
+    "rule": {
+     "synthetic": true,
+     "real": true
+    }
+   },
+   "mix-val": {
+    "rule": {
+     "synthetic": false,
+     "real": true
+    }
+   }
+  }
+ },
+ "H3": {
+  "holds": true,
+  "detail": {
+   "synthetic": true,
+   "real": true
+  }
+ }
+}

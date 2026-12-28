@@ -1,0 +1,16 @@
+{
+ "dataset": "roman-empire",
+ "profile": {
+  "F": 0.5249,
+  "N": 0.4065,
+  "C": 0.5011,
+  "S": 0.1867
+ },
+ "homophily_adj": -0.0527,
+ "n": 22662,
+ "C": 18,
+ "spread": 0.3382,
+ "eligible": true,
+ "matched": "F:C:H",
+ "mismatched": "S:L"
+}

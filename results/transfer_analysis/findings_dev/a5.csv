@@ -1,0 +1,9 @@
+target,comparison,diff,lo95,hi95,se,splits_ahead,splits
+roman-empire,matched - generic,-0.0849,-0.4032,0.2267,0.1702,4.0,10
+wiki-cs,matched - generic,0.5267,0.3611,0.7136,0.0959,10.0,10
+average,matched - generic,0.2209,0.0392,0.4015,,,20
+roman-empire,matched - mismatched,-1.5356,-1.9653,-1.1263,0.2255,0.0,10
+wiki-cs,matched - mismatched,0.8151,0.6666,0.9732,0.0833,10.0,10
+average,matched - mismatched,-0.3602,-0.5884,-0.1425,,,20
+roman-empire,mismatched - generic,1.4506,1.2482,1.6685,0.1136,10.0,10
+wiki-cs,mismatched - generic,-0.2884,-0.4764,-0.1122,0.0971,3.0,10

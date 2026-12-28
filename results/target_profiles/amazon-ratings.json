@@ -1,0 +1,16 @@
+{
+ "dataset": "amazon-ratings",
+ "profile": {
+  "F": 0.0297,
+  "N": 0.1042,
+  "C": 0.0266,
+  "S": 0.0912
+ },
+ "homophily_adj": 0.1267,
+ "n": 24492,
+ "C": 5,
+ "spread": 0.0776,
+ "eligible": false,
+ "matched": "N:S",
+ "mismatched": "F:C"
+}

@@ -1,0 +1,16 @@
+{
+ "dataset": "citeseer",
+ "profile": {
+  "F": 0.5927,
+  "N": 0.6243,
+  "C": 0.1499,
+  "S": 0.3746
+ },
+ "homophily_adj": 0.651,
+ "n": 3327,
+ "C": 6,
+ "spread": 0.4744,
+ "eligible": true,
+ "matched": "F:N:L",
+ "mismatched": "C:H"
+}

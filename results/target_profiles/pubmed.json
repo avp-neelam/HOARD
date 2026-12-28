@@ -1,0 +1,16 @@
+{
+ "dataset": "pubmed",
+ "profile": {
+  "F": 0.6727,
+  "N": 0.6829,
+  "C": 0.2807,
+  "S": 0.5855
+ },
+ "homophily_adj": 0.6989,
+ "n": 19717,
+ "C": 3,
+ "spread": 0.4022,
+ "eligible": true,
+ "matched": "F:N:L",
+ "mismatched": "C:H"
+}

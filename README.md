@@ -1,0 +1,108 @@
+# HOARD: Hold Off And Route Downstream
+
+Code and results for **How to Pretrain Your GNN: Keep the Experts Ready, Let the Task Decide**.
+
+How should a graph neural network be pretrained when its downstream task is not known yet? What transfers is mainly the *kind of
+problem* a model has learned, not the graphs it has seen. HOARD therefore pretrains one small expert per kind of problem and lets
+the target's own labels decide which to use.
+
+1. **Hold off.** Pretrain three GraphSAGE encoders on synthetic graphs whose labels depend on a node's features (F), on its
+   neighborhood (N), or on the contrast between the two (C).
+2. **Route downstream.** Given a target graph with a few labels, either
+   - **Pick**: fine-tune each expert and keep the one with the best validation score (recommended), or
+   - **Gate**: fine-tune all three together, with mixing weights fitted on the validation labels.
+
+## Main results
+
+Held-out differences in points at 10% labels: 400 synthetic tasks, and the mean of 8 real test datasets.
+Intervals are 97.5% for the generalist and rule rows, and 95% for scratch.
+
+| Pick minus | Synthetic | Real mean |
+|---|---|---|
+| Generalist, same total pretraining steps | +1.88 [1.67, 2.11] | +1.03 [0.76, 1.35] |
+| Generalist, one expert's steps | +1.30 [1.09, 1.52] | +0.96 [0.67, 1.30] |
+| Fixed selection rule | +0.39 [0.20, 0.59] | +0.47 [0.21, 0.80] |
+| Training from scratch | +1.96 [1.68, 2.24] | +0.55 [0.37, 0.74] |
+
+The hypotheses were pre-registered ([docs/PREREG.md](docs/PREREG.md)), and two predictions failed:
+
+- **H3**: Gate does not beat Pick at 1% labels on real data (−0.15 [−0.40, 0.10]).
+- **A4c**: no gap between teacher labels and real labels remains once both are equally difficult (−0.40 [−0.62, −0.17]).
+
+Gains over training from scratch on real graphs are uneven: Pick is below scratch on citeseer and amazon-photo.
+
+None of our models was trained or evaluated on the test datasets before the plan was frozen. One of them, tolokers, had been looked at earlier in the
+project (simple label probes, and a loading check with the released GraphPFN). Leaving it out changes no verdict, but Pick's gain over scratch on real
+data falls to +0.26 [0.09, 0.43].
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+bash scripts/smoke_test.sh    # the whole pipeline in miniature, on CPU, in a few minutes
+bash scripts/04_analyze.sh    # the paper's tests, tables and figures from the released results, about a minute
+```
+
+`04_analyze.sh` needs no GPU, data or checkpoints. It writes the tests to `outputs/tests/` and the tables (LaTeX rows) and figures (PDF) to
+`outputs/tables/` and `outputs/figures/`.
+
+## Reproducing the experiments
+
+Run the scripts from the repository root. Each one lists its options at the top.
+
+| Step | Command | Gives |
+|---|---|---|
+| Data | `scripts/01_data.sh corpus`, then `releases` | 5,500 synthetic graphs; lastfm-asia and facebook |
+| Pretraining | `scripts/02_pretrain.sh hoard` | 3 experts and 2 generalists, 3 seeds each |
+| **Primary tests, H1–H3** | `scripts/03_evaluate.sh synth`, then `real` | Pick and Gate against all comparators |
+| 5% labels, gate weights (exploratory) | `scripts/03_evaluate.sh budget5`, `curves`, `frozen` | |
+| Problem against graph family, A1 | `scripts/02_pretrain.sh factorial`, `scripts/03_evaluate.sh factorial` | |
+| Matched against mismatched experts, A2–A3 | `scripts/02_pretrain.sh controls`, `scripts/03_evaluate.sh experts` | |
+| Relabeled real subgraphs, A4 | `scripts/01_data.sh relabel`, `scripts/03_evaluate.sh relabel` | |
+| GraphPFN continuation, A5 | `scripts/05_graphpfn.sh setup`, `train`, `evaluate` | needs a large GPU and two environments |
+
+- **Parallel runs.** `SHARDS=8` splits an evaluation into 8 processes. Adding `SHARD=3` runs only that part, for one job per part on a cluster.
+- **Restarting.** Finished work is skipped when a script is started again.
+- **Outputs.** New evaluations go to `rerun/`, so they never mix with the released files in `results/`. Test them with
+  `IN=rerun/transfer_eval bash scripts/04_analyze.sh`; the A5 test and the tables and figures still use the released files.
+- **Exactness.** The corpus is deterministic. Training on a GPU is not, so expect small differences in scores.
+- **Test datasets.** The loaders refuse the 8 test datasets unless `FINAL_EVAL=1` is set, which kept them out of development. The scripts set it where needed.
+
+The paper's runs used Python 3.11, PyTorch 2.4.0 and CUDA 12.1 ([environment.yml](environment.yml), exact versions in
+[env/lock-main.yml](env/lock-main.yml)). GraphPFN's training step uses [env/pretrain.yml](env/pretrain.yml).
+
+## Repository
+
+```
+hoard/            data and splits, graph generators, teachers, encoders and gate, pretraining objectives
+experiments/      build data, pretrain, evaluate, analyze (one program per step; see the docstrings)
+scripts/          the exact commands behind the paper's results
+docs/             the pre-registration with its amendments, and its earlier revisions
+results/
+  transfer_eval/      every evaluation run, one row per model, task, label budget and split (compressed CSV)
+  transfer_analysis/  outcomes of the tests
+  graphpfn_eval/      GraphPFN scores per split
+  target_profiles*/   label profiles of the real datasets (the rule that chose the A5 targets)
+third_party/      GraphPFN's training code, unmodified
+```
+
+Names in the code and result files:
+
+| Paper | Code |
+|---|---|
+| Feature, neighborhood, contrast expert | `sup-F`, `sup-N`, `sup-C` |
+| Pick | `val-select` |
+| Gate | `mix-val` |
+| Generalist, one expert's steps / same total steps | `sup-all` / `sup-all-x3` |
+| Fixed rule, random-label control | `rule`, `random` |
+| MLP teachers / tree teachers / mixed problems | `F0 N0 C0` / `Ft Nt Ct` / `FN NC` |
+| Difficulty-matched labels, real labels | `Fd Nd Cd`, `R` |
+
+## Data and licenses
+
+This repository's code is released under the MIT license ([LICENSE](LICENSE)). `third_party/graphpfn_paper` keeps its own licenses
+(Apache 2.0 and those of its components; see its `NOTICE` and `LICENSES/`). Real datasets are not redistributed. They are downloaded from
+PyTorch Geometric's sources, [Stanford SNAP](https://snap.stanford.edu/data/feather-lastfm-social.html) (lastfm-asia) and the
+[UCI repository](https://archive.ics.uci.edu/dataset/527) (facebook, CC BY 4.0).

@@ -1,0 +1,16 @@
+{
+ "dataset": "lastfm-asia",
+ "profile": {
+  "F": 0.4411,
+  "N": 0.7312,
+  "C": 0.2324,
+  "S": 0.7096
+ },
+ "homophily_adj": 0.8625,
+ "n": 7624,
+ "C": 18,
+ "spread": 0.4988,
+ "eligible": true,
+ "matched": "N:S:L",
+ "mismatched": "C:H"
+}

@@ -1,0 +1,16 @@
+{
+ "dataset": "facebook",
+ "profile": {
+  "F": 0.7295,
+  "N": 0.8253,
+  "C": 0.487,
+  "S": 0.632
+ },
+ "homophily_adj": 0.8126,
+ "n": 22470,
+ "C": 4,
+ "spread": 0.3383,
+ "eligible": true,
+ "matched": "N:L",
+ "mismatched": "C:H"
+}

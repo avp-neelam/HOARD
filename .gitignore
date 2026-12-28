@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+# produced by the scripts (leading slash: only at the root, third_party/ has folders with the same names)
+/data/
+/checkpoints/
+/exp/
+/hf_cache/
+/logs/
+/outputs/
+/rerun/

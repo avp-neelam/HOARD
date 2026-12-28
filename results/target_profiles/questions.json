@@ -1,0 +1,16 @@
+{
+ "dataset": "questions",
+ "profile": {
+  "F": 0.0712,
+  "N": -0.0037,
+  "C": 0.0291,
+  "S": -0.0016
+ },
+ "homophily_adj": 0.0254,
+ "n": 48921,
+ "C": 2,
+ "spread": 0.0749,
+ "eligible": false,
+ "matched": "F:C:H",
+ "mismatched": "N:S:L"
+}

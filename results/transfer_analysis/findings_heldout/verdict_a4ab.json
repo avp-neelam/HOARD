@@ -1,0 +1,23 @@
+{
+ "A4a": {
+  "holds": true,
+  "views": {
+   "F": true,
+   "N": true,
+   "C": true
+  }
+ },
+ "A4b": {
+  "holds": true,
+  "above_half_point": {
+   "contrastive": false,
+   "icl-all": false,
+   "masked": false,
+   "random": false,
+   "sup-C": false,
+   "sup-F": false,
+   "sup-N": false,
+   "sup-all": false
+  }
+ }
+}

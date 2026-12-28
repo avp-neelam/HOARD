@@ -1,0 +1,16 @@
+{
+ "dataset": "tolokers",
+ "profile": {
+  "F": 0.0079,
+  "N": 0.0038,
+  "C": 0.0024,
+  "S": 0.0914
+ },
+ "homophily_adj": 0.084,
+ "n": 11758,
+ "C": 2,
+ "spread": 0.089,
+ "eligible": false,
+ "matched": "S:H",
+ "mismatched": "F:N:C:L"
+}

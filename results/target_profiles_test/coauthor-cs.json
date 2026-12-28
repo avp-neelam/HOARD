@@ -1,0 +1,16 @@
+{
+ "dataset": "coauthor-cs",
+ "profile": {
+  "F": 0.8864,
+  "N": 0.8738,
+  "C": 0.6088,
+  "S": 0.6231
+ },
+ "homophily_adj": 0.7786,
+ "n": 18333,
+ "C": 15,
+ "spread": 0.2776,
+ "eligible": true,
+ "matched": "F:N:L",
+ "mismatched": "C:S:H"
+}
