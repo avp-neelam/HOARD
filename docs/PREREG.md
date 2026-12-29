@@ -307,3 +307,17 @@ the 5% results and the gate curves were seen, and before any run below started.
   train (`experiments/gate_curves.py --frozen`). Question: does the weight still drift to the feature expert? If not, the drift comes from the experts changing
   during fine-tuning; if so, from the gate or the head. Descriptive; no further runs on this are planned.
 - *Not included:* further A5 targets.
+
+**Amendment 6 (2026-12-29): transferability scores as another way to choose the expert (exploratory).** Written after all results above were seen
+and before any score below was computed.
+- *Question:* can a standard transferability score replace Pick's three fine-tuning runs, or our fixed rule? The paper listed this as a gap.
+- *Scores,* computed on each frozen expert's embeddings of the target: **LogME** (main); the H-score with Ledoit–Wolf shrinkage; and the validation score of a
+  linear probe on the frozen embeddings. LEEP does not apply: our experts have no fixed set of source classes.
+- *Labels:* the main version of LogME and the H-score uses the training and validation labels, the same labels Pick uses. A version with training
+  labels only, the same as the rule, is also reported. The probe trains on the training labels and scores on the validation labels.
+- *Choice:* the expert with the highest score, separately for each split and pretraining seed; ties share the average. Its test score is the one
+  already measured for that expert on that split, so nothing is fine-tuned again and all comparisons are paired.
+- *Data:* the held-out tasks and splits of H1–H3 at 1%, 5% and 10% labels.
+- *Reported:* each choice minus Pick, the rule, both generalists and scratch, at all three budgets in both domains, with 95% intervals as in
+  `analyze_confirm.py`. "X beats Y" is said only if the 10% interval excludes 0 in both domains; otherwise the domain is named or the difference is
+  called not established. All scores are reported, whichever way they come out. No verdict changes.

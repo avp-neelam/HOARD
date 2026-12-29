@@ -33,6 +33,10 @@ The hypotheses were pre-registered ([docs/PREREG.md](docs/PREREG.md)), and two p
   way (−0.40 [−0.62, −0.17]). That test compares one fixed expert with the best of eight checkpoints on test data. With the same choice on both sides (post hoc),
   teacher labels lead by 0.3 to 0.7 points after matching, against 2.1 to 2.6 before, and mostly on one dataset (actor). Most of the gap is difficulty.
 
+**Cheaper ways to choose (exploratory).** Transferability scores rank the frozen experts, so only one is fine-tuned. LogME beats Pick on synthetic tasks (+0.40 [0.29, 0.51])
+but trails it on real data (−0.22 [−0.33, −0.12]); a linear probe scored on validation is ahead by +0.18 [0.08, 0.27] and level (−0.06 [−0.15, 0.03]). Both beat the fixed rule and
+both generalists in both domains. This was compared on data already used, so it needs new datasets.
+
 **GraphPFN (A5).** Continuing GraphPFN on matched problems beats its own prior by +0.89 and mismatched problems by +0.23 in the pre-registered run (mean of two
 targets). Over five training seeds (exploratory) the differences are +0.63 [0.21, 1.05] and +0.26 [0.10, 0.42]. Matching itself helps on amazon-photo only: on
 lastfm-asia matched and mismatched problems tie (+0.09 [−0.25, 0.43]).
@@ -66,6 +70,7 @@ Run the scripts from the repository root. Each one lists its options at the top.
 | Pretraining | `scripts/02_pretrain.sh hoard` | 3 experts and 2 generalists, 3 seeds each |
 | **Primary tests, H1–H3** | `scripts/03_evaluate.sh synth`, then `real` | Pick and Gate against all comparators |
 | 5% labels, gate weights (exploratory) | `scripts/03_evaluate.sh budget5`, `curves`, `frozen` | |
+| LogME, H-score, linear probe (exploratory) | `scripts/03_evaluate.sh scores` | CPU, minutes |
 | Problem against graph family, A1 | `scripts/02_pretrain.sh factorial`, `scripts/03_evaluate.sh factorial` | |
 | Matched against mismatched experts, A2–A3 | `scripts/02_pretrain.sh controls`, `scripts/03_evaluate.sh experts` | |
 | Relabeled real subgraphs, A4 | `scripts/01_data.sh relabel`, `scripts/03_evaluate.sh relabel` | |
@@ -75,7 +80,7 @@ Run the scripts from the repository root. Each one lists its options at the top.
 - **Parallel runs.** `SHARDS=8` splits an evaluation into 8 processes. Adding `SHARD=3` runs only that part, for one job per part on a cluster.
 - **Restarting.** Finished work is skipped when a script is started again.
 - **Outputs.** New evaluations go to `rerun/`, so they never mix with the released files in `results/`. Test them with
-  `IN=rerun/transfer_eval bash scripts/04_analyze.sh`; the A5 test, the post hoc checks and the tables and figures still use the released files.
+  `IN=rerun/transfer_eval bash scripts/04_analyze.sh`; the A5 test, the post hoc checks, the transferability scores and the tables and figures still use the released files.
 - **Exactness.** The corpus is deterministic. Training on a GPU is not, so expect small differences in scores.
 - **Test datasets.** The loaders refuse the 8 test datasets unless `FINAL_EVAL=1` is set, which kept them out of development. The scripts set it where needed.
 

@@ -10,6 +10,7 @@
 #   bash scripts/03_evaluate.sh relabel      A4                                                needs 01 relabel, 02 hoard, controls
 #   bash scripts/03_evaluate.sh theta | gcn  development checks                                needs 01 theta, 02 controls | 02 gcn
 #   bash scripts/03_evaluate.sh newlabels    development check                                 needs 01 newlabels, 02 hoard, controls, newlabels
+#   bash scripts/03_evaluate.sh scores       LogME, H-score and a linear probe on the frozen experts (exploratory, CPU; JOBS=8)   needs 02 hoard
 source "$(dirname "$0")/common.sh"
 I=$CK/expI
 EXPERTS=$(echo $I/sup-{F,N,C,all}_sage_s{0,1,2}/ckpt_100.pt)
@@ -36,5 +37,7 @@ case "$1" in
   gcn) evaluate gcn_dev --ckpts $CK/expG/*/ckpt_100.pt scratch-gcn scratch:sage --tasks synth --split dev --keys $SIX --n-graphs 50 --seeds 2 --budgets 0.01:0.1:1.0 --modes ft:lp ;;
   newlabels) evaluate synth_v2 --ckpts $EXPERTS $I/random_sage_s{0,1,2}/ckpt_100.pt $CK/expR/*/ckpt_100.pt scratch:sage --corpus data/corpus_v2 --tasks synth --split dev \
       --keys S0:L0:H0:M0 --n-graphs 25 --seeds 2 --budgets 0.01:0.1:1.0 --modes ft ;;
-  *) echo "usage: $0 synth | real | budget5 | curves | frozen | experts | factorial | relabel | theta | gcn | newlabels"; exit 2 ;;
+  scores) python experiments/transfer_scores.py --tasks synth --jobs "${JOBS:-8}" --out "$OUT/scores_synth/scores.csv"
+    FINAL_EVAL=1 python experiments/transfer_scores.py --tasks real --seeds 10 --jobs "${JOBS:-8}" --out "$OUT/scores_real/scores.csv" ;;
+  *) echo "usage: $0 synth | real | budget5 | curves | frozen | experts | factorial | relabel | theta | gcn | newlabels | scores"; exit 2 ;;
 esac

@@ -518,6 +518,17 @@ def tab_gpfn():
     write("gpfndiff_seeds", "\n".join(out))
 
 
+def tab_transfer_scores():
+    """Choosing the expert by a transferability score (amendment 6, exploratory; experiments/analyze_scores.py)."""
+    r = pd.read_csv("results/transfer_analysis/scores/scores.csv").set_index(["choice", "minus", "domain", "budget"]); out = []
+    full = (("val-select", "\\pick{}"), ("rule", "rule"), ("sup-all-x3", "gen., same total"), ("sup-all", "gen., one run"), ("scratch", "scratch"))
+    for c, n, os_ in (("logme", "LogME", full), ("probe", "Linear probe", full), ("hscore", "H-score", full), ("logme_tr", "LogME, train", full[:2]), ("hscore_tr", "H-score, train", full[:2])):
+        for i, (o, l) in enumerate(os_):
+            out.append(f"{n if i == 0 else ''} & {l} & " + " & ".join(civ(*r.loc[(c, o, d, b), ["diff", "lo95", "hi95"]]) for d in ("synthetic", "real") for b in (.01, .05, .1)) + " \\\\")
+        out.append("\\midrule")
+    write("transfer_scores", "\n".join(out[:-1]))
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
     fig_findings(); fig_relabel(); fig_gate(); fig_theta(); fig_budget(); fig_curves(.1, "gate_curves"); fig_curves(.05, "gate_curves5"); fig_curves(.1, "gate_curves_frozen", "gate_curves_frozen"); fig_drift()
@@ -526,4 +537,4 @@ if __name__ == "__main__":
     hyp_panels([("Gate minus pick, 1% labels", "val-select", .01, "95")], (3.25, 2.4), "h3", ("mix-val",), legend=False)
     hyp_panels([("H1: minus generalist, same total", "sup-all-x3", .05, "975"), ("H1: minus generalist, one run", "sup-all", .05, "975"), ("H2: minus fixed rule", "rule", .05, "975")],
                (6.75, 2.75), "choice5", ("val-select", "mix-val"))
-    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_posthoc(); tab_newlabels(); tab_gpfn()
+    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_posthoc(); tab_newlabels(); tab_gpfn(); tab_transfer_scores()
