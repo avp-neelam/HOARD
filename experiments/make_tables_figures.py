@@ -1,5 +1,5 @@
 """Every data figure (PDF) and table (LaTeX rows) of the paper, from the files in results/. Takes a few minutes on a laptop.
-The tests are not recomputed here: H1-H3 and A1-A5 are read from results/transfer_analysis/, which the analyze_*.py scripts write.
+The tests are not recomputed here: H1-H3, A1-A5 and the GraphPFN training seeds are read from results/transfer_analysis/, which the analyze_*.py scripts write.
 Computed here, descriptive or post hoc: mean scores per dataset, the best-of-three-generalists control, the robustness checks, and
 the development-only GCN and theta summaries.
   python experiments/make_tables_figures.py [--out outputs]
@@ -461,6 +461,25 @@ def tab_data():
     write("datasets", "\n".join(out))
 
 
+def tab_gpfn():
+    """A5 over five training seeds (amendment 5, exploratory; experiments/analyze_a5_seeds.py). Seed 0 is the pre-registered run."""
+    D = Path("results/transfer_analysis/a5_seeds"); arms = ["generic", "matched", "mismatched"]
+    m = pd.read_csv(D / "accuracy_by_seed.csv", index_col=[0, 1]); s = pd.read_csv(D / "a5_seeds.csv").set_index(["comparison", "target", "which"])
+    T, V = ("amazon-photo", "lastfm-asia"), ("matched - generic", "matched - mismatched", "mismatched - generic"); out = []
+    for t in T:
+        v = m.loc[t].mean(axis=1)[arms]
+        out.append(f"\\texttt{{{t}}} & " + " & ".join(f"\\textbf{{{x:.2f}}}" if x == v.max() else f"{x:.2f}" for x in v) + " \\\\")
+    write("gpfn", "\n".join(out)); out = []
+    for t, n in ((T[0], f"\\texttt{{{T[0]}}}"), (T[1], f"\\texttt{{{T[1]}}}"), ("average", "Mean")):
+        for w, l in (("all", "all five"), ("new", "four new")):
+            out.append(f"{n if w == 'all' else ''} & {l} & " + " & ".join(civ(*s.loc[(c, t, w), ["diff", "lo95", "hi95"]]) for c in V) + " \\\\")
+    out.append("\\midrule")
+    d = {c: sum(m.loc[t].loc[c.split(" - ")[0]] - m.loc[t].loc[c.split(" - ")[1]] for t in T) / 2 for c in V}
+    for i, k in enumerate(m.columns):
+        out.append(f"{'Mean, by seed' if i == 0 else ''} & {k}{' (pre-registered)' if i == 0 else ''} & " + " & ".join(f2(d[c][k]) for c in V) + " \\\\")
+    write("gpfndiff_seeds", "\n".join(out))
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
     fig_findings(); fig_relabel(); fig_gate(); fig_theta(); fig_budget(); fig_curves(.1, "gate_curves"); fig_curves(.05, "gate_curves5"); fig_curves(.1, "gate_curves_frozen", "gate_curves_frozen"); fig_drift()
@@ -469,4 +488,4 @@ if __name__ == "__main__":
     hyp_panels([("Gate minus pick, 1% labels", "val-select", .01, "95")], (3.25, 2.4), "h3", ("mix-val",), legend=False)
     hyp_panels([("H1: minus generalist, same total", "sup-all-x3", .05, "975"), ("H1: minus generalist, one run", "sup-all", .05, "975"), ("H2: minus fixed rule", "rule", .05, "975")],
                (6.75, 2.75), "choice5", ("val-select", "mix-val"))
-    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data()
+    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_gpfn()

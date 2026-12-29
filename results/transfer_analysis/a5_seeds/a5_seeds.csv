@@ -1,0 +1,19 @@
+comparison,target,which,diff,lo95,hi95,sd,ahead,seeds
+matched - generic,average,all,0.628,0.2097,1.0463,0.3369,5,5
+matched - generic,average,new,0.5621,0.0055,1.1188,0.3498,4,4
+matched - generic,amazon-photo,all,0.2114,0.1356,0.2873,0.0611,5,5
+matched - generic,amazon-photo,new,0.2214,0.117,0.3258,0.0656,4,4
+matched - generic,lastfm-asia,all,1.0446,0.2412,1.848,0.647,5,5
+matched - generic,lastfm-asia,new,0.9029,-0.1336,1.9394,0.6514,4,4
+matched - mismatched,average,all,0.2644,0.105,0.4238,0.1284,5,5
+matched - mismatched,average,new,0.2726,0.0392,0.5061,0.1467,4,4
+matched - mismatched,amazon-photo,all,0.4389,0.3784,0.4994,0.0488,5,5
+matched - mismatched,amazon-photo,new,0.4551,0.395,0.5151,0.0377,4,4
+matched - mismatched,lastfm-asia,all,0.0898,-0.2539,0.4336,0.2768,3,5
+matched - mismatched,lastfm-asia,new,0.0902,-0.4185,0.5988,0.3197,2,4
+mismatched - generic,average,all,0.3637,0.0528,0.6745,0.2503,5,5
+mismatched - generic,average,new,0.2895,-0.0551,0.6342,0.2166,4,4
+mismatched - generic,amazon-photo,all,-0.2275,-0.3252,-0.1297,0.0787,0,5
+mismatched - generic,amazon-photo,new,-0.2337,-0.376,-0.0913,0.0895,0,4
+mismatched - generic,lastfm-asia,all,0.9548,0.4038,1.5057,0.4437,5,5
+mismatched - generic,lastfm-asia,new,0.8127,0.2434,1.3821,0.3578,4,4

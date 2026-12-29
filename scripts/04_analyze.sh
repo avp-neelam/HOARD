@@ -17,5 +17,6 @@ else echo "A4c skipped: build data/semireal_test_v4 first (released result: resu
 G=heldout_generic
 python experiments/analyze_findings.py a5 --out $D/findings_heldout --cases \
   amazon-photo=$G:heldout_amazon-photo_matched:heldout_amazon-photo_mismatched lastfm-asia=$G:heldout_lastfm-asia_matched:heldout_lastfm-asia_mismatched > $D/findings_heldout/a5.txt
-cat $D/confirm_heldout/verdict.json $D/findings_heldout/verdict_*.json
+python experiments/analyze_a5_seeds.py --seeds 0 1 2 3 4 --out $D/a5_seeds > $D/a5_seeds.txt   # exploratory
+cat $D/confirm_heldout/verdict.json $D/findings_heldout/verdict_*.json $D/a5_seeds/verdict.json
 python experiments/make_tables_figures.py --out outputs

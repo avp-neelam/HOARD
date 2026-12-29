@@ -5,7 +5,7 @@
 #   bash scripts/05_graphpfn.sh rule             the frozen rule that chose the targets and teachers  (environment.yml)
 #   SEED=0 bash scripts/05_graphpfn.sh train     200 steps for each of the five runs                  (env/pretrain.yml)
 #   SEED=0 bash scripts/05_graphpfn.sh evaluate  in-context accuracy on both targets, 10 splits       (environment.yml)
-# The paper's result uses seed 0. PREREG amendment 5 adds seeds 1-4 (experiments/analyze_a5_seeds.py).
+# The pre-registered result uses seed 0. PREREG amendment 5 adds seeds 1-4, exploratory (experiments/analyze_a5_seeds.py).
 source "$(dirname "$0")/common.sh"
 export HF_HOME="$PWD/hf_cache" DGLBACKEND=pytorch
 S=${SEED:-0}; X=""; [ "$S" = 0 ] || X="_s$S"

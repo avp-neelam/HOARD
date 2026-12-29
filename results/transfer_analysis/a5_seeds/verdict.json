@@ -1,0 +1,8 @@
+{
+ "status": "exploratory",
+ "supported": {
+  "matched - generic": true,
+  "matched - mismatched": true,
+  "mismatched - generic": true
+ }
+}

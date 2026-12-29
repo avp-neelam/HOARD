@@ -29,6 +29,10 @@ The hypotheses were pre-registered ([docs/PREREG.md](docs/PREREG.md)), and two p
 - **H3**: Gate does not beat Pick at 1% labels on real data (−0.15 [−0.40, 0.10]).
 - **A4c**: no gap between teacher labels and real labels remains once both are equally difficult (−0.40 [−0.62, −0.17]).
 
+**GraphPFN (A5).** Continuing GraphPFN on matched problems beats its own prior by +0.89 and mismatched problems by +0.23 in the pre-registered run (mean of two
+targets). Over five training seeds (exploratory) the differences are +0.63 [0.21, 1.05] and +0.26 [0.10, 0.42]. Matching itself helps on amazon-photo only: on
+lastfm-asia matched and mismatched problems tie (+0.09 [−0.25, 0.43]).
+
 Gains over training from scratch on real graphs are uneven: Pick is below scratch on citeseer and amazon-photo.
 
 None of our models was trained or evaluated on the test datasets before the plan was frozen. One of them, tolokers, had been looked at earlier in the
@@ -61,7 +65,7 @@ Run the scripts from the repository root. Each one lists its options at the top.
 | Problem against graph family, A1 | `scripts/02_pretrain.sh factorial`, `scripts/03_evaluate.sh factorial` | |
 | Matched against mismatched experts, A2–A3 | `scripts/02_pretrain.sh controls`, `scripts/03_evaluate.sh experts` | |
 | Relabeled real subgraphs, A4 | `scripts/01_data.sh relabel`, `scripts/03_evaluate.sh relabel` | |
-| GraphPFN continuation, A5 | `scripts/05_graphpfn.sh setup`, `train`, `evaluate` | needs a large GPU and two environments |
+| GraphPFN continuation, A5 | `scripts/05_graphpfn.sh setup`, `train`, `evaluate` | needs a large GPU and two environments; `SEED=1` to `4` for the other training seeds |
 
 - **Parallel runs.** `SHARDS=8` splits an evaluation into 8 processes. Adding `SHARD=3` runs only that part, for one job per part on a cluster.
 - **Restarting.** Finished work is skipped when a script is started again.
