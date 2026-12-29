@@ -11,6 +11,7 @@
 #   bash scripts/03_evaluate.sh theta | gcn  development checks                                needs 01 theta, 02 controls | 02 gcn
 #   bash scripts/03_evaluate.sh newlabels    development check                                 needs 01 newlabels, 02 hoard, controls, newlabels
 #   bash scripts/03_evaluate.sh scores       LogME, H-score and a linear probe on the frozen experts (exploratory, CPU; JOBS=8)   needs 02 hoard
+#   bash scripts/03_evaluate.sh fresh        the later test on eight new real datasets (amendment 7)                  needs 01 fresh, 02 hoard
 source "$(dirname "$0")/common.sh"
 I=$CK/expI
 EXPERTS=$(echo $I/sup-{F,N,C,all}_sage_s{0,1,2}/ckpt_100.pt)
@@ -39,5 +40,9 @@ case "$1" in
       --keys S0:L0:H0:M0 --n-graphs 25 --seeds 2 --budgets 0.01:0.1:1.0 --modes ft ;;
   scores) python experiments/transfer_scores.py --tasks synth --jobs "${JOBS:-8}" --out "$OUT/scores_synth/scores.csv"
     FINAL_EVAL=1 python experiments/transfer_scores.py --tasks real --seeds 10 --jobs "${JOBS:-8}" --out "$OUT/scores_real/scores.csv" ;;
-  *) echo "usage: $0 synth | real | budget5 | curves | frozen | experts | factorial | relabel | theta | gcn | newlabels | scores"; exit 2 ;;
+  fresh)
+    CKPTS="$EXPERTS $(echo $I/sup-all_sage_x3_s{0,1,2}/ckpt_100.pt)"; for s in 0 1 2; do CKPTS="$CKPTS mix-val@$I/sup-{m}_sage_s$s/ckpt_100.pt"; done
+    FRESH_EVAL=1 evaluate fresh_real --ckpts $CKPTS scratch:sage --tasks real --real $FRESH --real-seeds 10 --budgets 0.01:0.05:0.1 --modes ft
+    FRESH_EVAL=1 python experiments/transfer_scores.py --tasks real --real $FRESH --seeds 10 --jobs "${JOBS:-4}" --out "$OUT/fresh_scores/scores.csv" ;;
+  *) echo "usage: $0 synth | real | budget5 | curves | frozen | experts | factorial | relabel | theta | gcn | newlabels | scores | fresh"; exit 2 ;;
 esac

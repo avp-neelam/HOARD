@@ -1,0 +1,52 @@
+{
+ "F1": {
+  "holds": true,
+  "detail": {
+   "val-select - sup-all-x3 > 0": [
+    0.8182,
+    0.649,
+    0.9935
+   ],
+   "val-select - sup-all > 0": [
+    0.5943,
+    0.4524,
+    0.7403
+   ]
+  }
+ },
+ "F2": {
+  "holds": true,
+  "detail": {
+   "val-select - rule > 0": [
+    0.3541,
+    0.1463,
+    0.553
+   ]
+  }
+ },
+ "F3": {
+  "holds": false,
+  "detail": {
+   "pick+scratch - val-select > 0": [
+    0.0921,
+    -0.0571,
+    0.2494
+   ],
+   "pick+scratch - scratch > 0": [
+    0.6838,
+    0.4849,
+    0.8844
+   ]
+  }
+ },
+ "F4": {
+  "holds": true,
+  "detail": {
+   "probe - val-select > -0.25": [
+    -0.0228,
+    -0.128,
+    0.0668
+   ]
+  }
+ }
+}

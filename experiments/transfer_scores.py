@@ -94,6 +94,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--self-test", action="store_true"); ap.add_argument("--tasks", choices=["synth", "real"]); ap.add_argument("--out", type=Path)
     ap.add_argument("--ckpts", default="checkpoints/transfer/expI/sup-{m}_sage_s{s}/ckpt_100.pt"); ap.add_argument("--corpus", default="data/corpus_v1"); ap.add_argument("--n-graphs", type=int, default=50)
     ap.add_argument("--budgets", default="0.01:0.05:0.1"); ap.add_argument("--seeds", type=int, default=2); ap.add_argument("--jobs", type=int, default=8); ap.add_argument("--pt-seeds", default="012")
+    ap.add_argument("--real", default="", help="colon-separated real datasets; default: the eight test datasets")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -104,7 +105,7 @@ def main():
     if a.tasks == "synth":
         G, L = load_corpus("eval", Path(a.corpus)); T = [("synth", k, i, G[i], L[i][k]) for k in SYNTH_KEYS for i in [i for i, l in enumerate(L) if k in l][:a.n_graphs]]
     else:
-        T = [("real", n, -1, *load_real(n)) for n in TEST_SETS]
+        T = [("real", n, -1, *load_real(n)) for n in (a.real.split(":") if a.real else TEST_SETS)]
     t0 = time.time(); R = Parallel(n_jobs=a.jobs, verbose=5)(delayed(one)(*t, ck, budgets, a.seeds) for t in T)
     d = pd.DataFrame([x for r in R for x in r]); a.out.parent.mkdir(parents=True, exist_ok=True); d.to_csv(a.out, index=False)
     assert len(d) == len(T) * len(ck) * len(budgets) * a.seeds; print(f"{len(T)} tasks, {len(d)} rows, {time.time() - t0:.0f}s")

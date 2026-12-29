@@ -23,7 +23,9 @@ BUDGETS = (0.01, 0.10)  # downstream label budgets (fraction of nodes labeled fo
 DEV_SETS = ("amazon-ratings", "pubmed", "questions", "wiki-cs", "roman-empire")
 # Final test: frozen at pre-registration, untouched until the final evaluation (see docs/PREREG.md).
 TEST_SETS = ("tolokers", "minesweeper", "facebook", "lastfm-asia", "amazon-photo", "coauthor-cs", "citeseer", "actor")
-METRIC = {"questions": "ap", "tolokers": "ap", "minesweeper": "ap"}  # binary, imbalanced: average precision
+# Fresh real datasets (docs/PREREG.md, amendment 7): never used before the amendment was frozen.
+FRESH_SETS = ("cora", "dblp", "amazon-computers", "coauthor-physics", "github", "squirrel", "chameleon", "artnet-exp")
+METRIC = {"questions": "ap", "tolokers": "ap", "minesweeper": "ap", "github": "ap", "artnet-exp": "ap"}  # binary, imbalanced: average precision
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS_DIR = ROOT / "data" / "corpus_v1"
@@ -149,6 +151,8 @@ def load_real(name: str) -> tuple[Graph, np.ndarray]:
     """Real graph as (Graph, y). Test datasets need FINAL_EVAL=1."""
     if name in TEST_SETS and os.environ.get("FINAL_EVAL") != "1":
         raise PermissionError(f"{name} is a frozen final-test dataset (docs/PREREG.md); set FINAL_EVAL=1 only for the final run")
+    if name in FRESH_SETS and os.environ.get("FRESH_EVAL") != "1":
+        raise PermissionError(f"{name} is a fresh dataset (docs/PREREG.md, amendment 7); set FRESH_EVAL=1 only for the frozen run")
     from hoard.real_data import load_real as _load
     t = _load(name)
     g = Graph(csr_to_edges(t.A), featurize(t.X), dict(name=name, **graph_stats(t.A)))

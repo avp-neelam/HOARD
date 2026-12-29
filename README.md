@@ -35,13 +35,25 @@ The hypotheses were pre-registered ([docs/PREREG.md](docs/PREREG.md)), and two p
 
 **Cheaper ways to choose (exploratory).** Transferability scores rank the frozen experts, so only one is fine-tuned. LogME beats Pick on synthetic tasks (+0.40 [0.29, 0.51])
 but trails it on real data (−0.22 [−0.33, −0.12]); a linear probe scored on validation is ahead by +0.18 [0.08, 0.27] and level (−0.06 [−0.15, 0.03]). Both beat the fixed rule and
-both generalists in both domains. This was compared on data already used, so it needs new datasets.
+both generalists in both domains.
+
+**Eight new real datasets.** A later test, frozen before any model was run on these datasets ([amendment 7](docs/PREREG.md)): cora, dblp, amazon-computers, coauthor-physics, github, squirrel,
+chameleon and artnet-exp. Mean differences at 10% labels, with 98.75% intervals:
+
+| Question | Difference | Outcome |
+|---|---|---|
+| F1: Pick beats both generalists (same total steps; one expert's steps) | +0.82 [0.65, 0.99]; +0.59 [0.45, 0.74] | holds |
+| F2: Pick beats the fixed rule | +0.35 [0.15, 0.55] | holds; the lead comes from artnet-exp and squirrel and is not clear with fewer labels |
+| F3: adding scratch to Pick's candidates beats Pick, and beats scratch | +0.09 [−0.06, 0.25]; +0.68 [0.48, 0.88] | **fails** (both were needed) |
+| F4: the linear probe is within 0.25 points of Pick | −0.02 [−0.13, 0.07] | holds |
+
+The probe is therefore a good choice where fine-tuning all three experts is too expensive.
 
 **GraphPFN (A5).** Continuing GraphPFN on matched problems beats its own prior by +0.89 and mismatched problems by +0.23 in the pre-registered run (mean of two
 targets). Over five training seeds (exploratory) the differences are +0.63 [0.21, 1.05] and +0.26 [0.10, 0.42]. Matching itself helps on amazon-photo only: on
 lastfm-asia matched and mismatched problems tie (+0.09 [−0.25, 0.43]).
 
-Gains over training from scratch on real graphs are uneven: Pick is below scratch on citeseer and amazon-photo.
+Gains over training from scratch on real graphs are uneven: Pick is below scratch on citeseer and amazon-photo, and among the new datasets on chameleon, github and coauthor-physics.
 
 None of our models was trained or evaluated on the test datasets before the plan was frozen. One of them, tolokers, had been looked at earlier in the
 project (simple label probes, and a loading check with the released GraphPFN). Leaving it out changes no verdict, but Pick's gain over scratch on real
@@ -71,6 +83,7 @@ Run the scripts from the repository root. Each one lists its options at the top.
 | **Primary tests, H1–H3** | `scripts/03_evaluate.sh synth`, then `real` | Pick and Gate against all comparators |
 | 5% labels, gate weights (exploratory) | `scripts/03_evaluate.sh budget5`, `curves`, `frozen` | |
 | LogME, H-score, linear probe (exploratory) | `scripts/03_evaluate.sh scores` | CPU, minutes |
+| Later test on eight new datasets | `scripts/01_data.sh fresh`, `scripts/03_evaluate.sh fresh` | a few GPU-hours |
 | Problem against graph family, A1 | `scripts/02_pretrain.sh factorial`, `scripts/03_evaluate.sh factorial` | |
 | Matched against mismatched experts, A2–A3 | `scripts/02_pretrain.sh controls`, `scripts/03_evaluate.sh experts` | |
 | Relabeled real subgraphs, A4 | `scripts/01_data.sh relabel`, `scripts/03_evaluate.sh relabel` | |
@@ -82,7 +95,7 @@ Run the scripts from the repository root. Each one lists its options at the top.
 - **Outputs.** New evaluations go to `rerun/`, so they never mix with the released files in `results/`. Test them with
   `IN=rerun/transfer_eval bash scripts/04_analyze.sh`; the A5 test, the post hoc checks, the transferability scores and the tables and figures still use the released files.
 - **Exactness.** The corpus is deterministic. Training on a GPU is not, so expect small differences in scores.
-- **Test datasets.** The loaders refuse the 8 test datasets unless `FINAL_EVAL=1` is set, which kept them out of development. The scripts set it where needed.
+- **Test datasets.** The loaders refuse the 8 test datasets unless `FINAL_EVAL=1` is set, and the 8 new ones unless `FRESH_EVAL=1` is, which kept them out of development. The scripts set it where needed.
 
 The paper's runs used Python 3.11, PyTorch 2.4.0 and CUDA 12.1 ([environment.yml](environment.yml), exact versions in
 [env/lock-main.yml](env/lock-main.yml)). GraphPFN's training step uses [env/pretrain.yml](env/pretrain.yml).
@@ -118,5 +131,6 @@ Names in the code and result files:
 
 This repository's code is released under the MIT license ([LICENSE](LICENSE)). `third_party/graphpfn_paper` keeps its own licenses
 (Apache 2.0 and those of its components; see its `NOTICE` and `LICENSES/`). Real datasets are not redistributed. They are downloaded from
-PyTorch Geometric's sources, [Stanford SNAP](https://snap.stanford.edu/data/feather-lastfm-social.html) (lastfm-asia) and the
-[UCI repository](https://archive.ics.uci.edu/dataset/527) (facebook, CC BY 4.0).
+PyTorch Geometric's sources, [Stanford SNAP](https://snap.stanford.edu/data/) (lastfm-asia, github), the
+[UCI repository](https://archive.ics.uci.edu/dataset/527) (facebook, CC BY 4.0), the [heterophilous graphs repository](https://github.com/yandex-research/heterophilous-graphs)
+(squirrel, chameleon) and [GraphLand](https://zenodo.org/records/16895532) (artnet-exp).

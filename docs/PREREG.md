@@ -321,3 +321,25 @@ and before any score below was computed.
 - *Reported:* each choice minus Pick, the rule, both generalists and scratch, at all three budgets in both domains, with 95% intervals as in
   `analyze_confirm.py`. "X beats Y" is said only if the 10% interval excludes 0 in both domains; otherwise the domain is named or the difference is
   called not established. All scores are reported, whichever way they come out. No verdict changes.
+
+**Amendment 7 (2026-12-29): a confirmatory test on eight fresh real datasets.** Written after all results above were seen, and before any model,
+expert, score or profile was computed on these datasets. Only a data check was run (`experiments/check_fresh.py`: sizes, classes, homophily, splits).
+- *Why:* the main real-data comparisons used eight datasets. Scratch as a fourth candidate and the linear probe were found on those same datasets, so they need new data.
+- *Datasets,* chosen by us and all reported: cora, dblp, amazon-computers, coauthor-physics, github, squirrel and chameleon (both the versions
+  without duplicates), artnet-exp (GraphLand). None had been used in this project. amazon-computers and coauthor-physics come from the same sources as
+  amazon-photo and coauthor-cs; results without these two are also reported. No dataset is dropped or replaced once its results have been seen.
+- *Files:* the PyG sources or the authors' releases; sha256 in `data/pyg/fresh_raw/SHA256SUMS` (kept in `results/transfer_eval/fresh_check/`). Features go through the same `featurize`
+  as every other graph; artnet-exp's categorical columns are one-hot. Metric: accuracy, or average precision for the two binary, imbalanced datasets (github, artnet-exp).
+- *Runs:* the same frozen checkpoints (three pretraining seeds), fine-tuning settings and split function as H1–H3; 10 splits; 1%, 5% and 10% labels. Arms: the three experts, both
+  generalists, Gate (mix-val) and scratch. The other gate variants are left out. Pick, the rule, Pick with scratch, LogME and the probe are computed from these runs and the frozen embeddings.
+- *Tests,* all at 10% labels, on the mean of the eight dataset means, by `experiments/analyze_fresh.py`:
+  **F1** Pick beats both generalists (same total steps, and one run). **F2** Pick beats the fixed rule.
+  **F3** Pick with scratch as a fourth candidate beats plain Pick and beats training from scratch.
+  **F4** the linear probe is as good as Pick: probe − Pick is above −0.25 points, a quarter of Pick's gain of about 1 point over the generalists on the first eight datasets.
+- *Decision:* 98.75% bootstrap intervals (four questions), over splits within datasets. Each question is answered on its own; F1 and F3 need both of their comparisons.
+- *Scope:* these intervals speak for these eight datasets, as before. A 95% t-interval over the eight dataset means is reported next to them, and it is what a claim about other datasets would need.
+- *Also reported, not tested:* 1% and 5% labels, Gate, LogME, every dataset, and leaving out one dataset at a time.
+- *Consequences:* the verdicts on H1–H3 and A1–A5 do not change. The outcome of F1–F4 is stated in the paper, whichever way it comes out. If F1 or F2 fails, the claims about
+  Pick on real data are weakened accordingly. If F3 holds, scratch is recommended as a candidate; if F4 holds, the probe is recommended as the cheaper choice, and otherwise not.
+- *Note added 2026-12-29, after the freeze:* at the user's request the analysis was previewed on the five datasets that had finished (cora, dblp, amazon-computers, squirrel,
+  chameleon) while coauthor-physics, github and artnet-exp were still running. All runs had already been submitted, and no run, test, threshold or dataset was changed.

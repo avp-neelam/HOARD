@@ -4,6 +4,7 @@
 #   bash scripts/01_data.sh theta      labels that move from contrast to neighborhood problems (development graphs)
 #   bash scripts/01_data.sh newlabels  four more kinds of labels: structure, propagated (agree, differ), mixture
 #   bash scripts/01_data.sh releases   lastfm-asia and facebook from their authors' releases
+#   bash scripts/01_data.sh fresh      github, squirrel, chameleon and artnet-exp from their authors' releases, then a check of all eight new datasets
 #   bash scripts/01_data.sh relabel    200 subgraphs of the test datasets with teacher and difficulty-matched labels (A4)
 source "$(dirname "$0")/common.sh"
 J=${JOBS:--1}; export OMP_NUM_THREADS=1
@@ -24,9 +25,15 @@ for name, (path, sha, *_) in RELEASES.items():
     print(name, "ok" if ok else f"MISMATCH: {path} is not the file used in the paper")
 PY
     ;;
+  fresh)
+    F=data/pyg/fresh_raw; mkdir -p $F
+    curl -fL -o $F/git_web_ml.zip https://snap.stanford.edu/data/git_web_ml.zip
+    for n in squirrel chameleon; do curl -fL -o $F/${n}_filtered.npz https://github.com/yandex-research/heterophilous-graphs/raw/main/data/${n}_filtered.npz; done
+    curl -fL -o $F/artnet-exp.zip "https://zenodo.org/records/16895532/files/artnet-exp.zip?download=1"
+    FRESH_EVAL=1 python experiments/check_fresh.py ;;
   relabel)
     export FINAL_EVAL=1
     python experiments/build_semireal.py --datasets $TEST --out data/semireal_test_v1 --per-dataset 25 --jobs "$J"
     python experiments/build_semireal_matched.py --datasets $TEST --out data/semireal_test_v4 --check data/semireal_test_v1 --per-dataset 25 --jobs "$J" ;;
-  *) echo "usage: $0 corpus | theta | newlabels | releases | relabel"; exit 2 ;;
+  *) echo "usage: $0 corpus | theta | newlabels | releases | fresh | relabel"; exit 2 ;;
 esac

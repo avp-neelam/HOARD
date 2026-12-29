@@ -9,6 +9,7 @@ export PYTHONUNBUFFERED=1
 CK=checkpoints/transfer
 DEV=amazon-ratings:pubmed:questions:wiki-cs:roman-empire
 TEST=tolokers:minesweeper:facebook:lastfm-asia:amazon-photo:coauthor-cs:citeseer:actor
+FRESH=cora:dblp:amazon-computers:coauthor-physics:github:squirrel:chameleon:artnet-exp
 
 # evaluate <name> <eval_transfer.py arguments>: writes results/transfer_eval/<name>/shard_<i>.csv
 evaluate() {

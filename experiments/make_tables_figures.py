@@ -529,6 +529,30 @@ def tab_transfer_scores():
     write("transfer_scores", "\n".join(out[:-1]))
 
 
+def tab_fresh():
+    """Eight fresh real datasets (amendment 7; experiments/analyze_fresh.py and analyze_pooled.py)."""
+    F = Path("results/transfer_analysis/fresh"); c = pd.read_csv(F / "comparisons.csv").set_index(["arm", "minus", "budget"]); q = pd.read_csv(F / "pooled.csv").set_index(["arm", "minus", "datasets"])
+    N = {"val-select": "\\pick{}", "pick+scratch": "\\pick{} with scratch", "probe": "Linear probe", "logme": "LogME", "mix-val": "\\gate{}", "sup-all-x3": "gen., same total", "sup-all": "gen., one run", "rule": "rule", "scratch": "scratch"}
+    V = json.loads((F / "verdict.json").read_text()); out = []
+    for f, prs in (("F1", (("val-select", "sup-all-x3"), ("val-select", "sup-all"))), ("F2", (("val-select", "rule"),)), ("F3", (("pick+scratch", "val-select"), ("pick+scratch", "scratch"))), ("F4", (("probe", "val-select"),))):
+        for i, (a, o) in enumerate(prs):
+            r, w = c.loc[(a, o, .1)], q.loc[(a, o, "all")]; ok = "Holds" if V[f]["holds"] else "\\textbf{Fails}"
+            out.append(f"{f if i == 0 else ''} & {N[a]} $-$ {N[o]} & {'$> -0.25$' if f == 'F4' else '$> 0$'} & {civ(r['diff'], r.lo9875, r.hi9875)} & {int(r.ahead)} & {civ(r['diff'], r.t_lo, r.t_hi)} & {civ(w['diff'], w.t_lo, w.t_hi)} & {ok if i == 0 else ''} \\\\")
+    write("fresh_tests", "\n".join(out)); out = []
+    for a, os_ in (("val-select", ("sup-all-x3", "sup-all", "rule", "scratch")), ("pick+scratch", ("val-select", "scratch")), ("probe", ("val-select", "sup-all-x3", "sup-all", "rule", "scratch")), ("logme", ("val-select", "rule", "scratch")), ("mix-val", ("val-select", "sup-all-x3", "sup-all", "rule", "scratch"))):
+        out += [f"{N[a] if i == 0 else ''} & {N[o]} & " + " & ".join(civ(*c.loc[(a, o, b), ["diff", "lo95", "hi95"]]) for b in (.01, .05, .1)) + " \\\\" for i, o in enumerate(os_)] + ["\\midrule"]
+    write("fresh_budgets", "\n".join(out[:-1]))
+    cite = {"cora": "yang2016planetoid", "dblp": "bojchevski2018deep", "amazon-computers": "shchur2018pitfalls", "coauthor-physics": "shchur2018pitfalls", "github": "rozemberczki2021musae", "squirrel": "platonov2023critical", "chameleon": "platonov2023critical", "artnet-exp": "bazhenov2025graphland"}
+    d = pd.read_csv("results/transfer_eval/fresh_check/datasets.csv").sort_values("dataset")
+    write("fresh_datasets", "\n".join(f"\\texttt{{{r.dataset}}}~\\citep{{{cite[r.dataset]}}} & {r.nodes:,} & {r.edges:,} & {r.classes} & {r.train_10:,} & {'AP' if r.metric == 'ap' else 'Acc.'} & ${r.edge_homophily:.2f}$ \\\\" for r in d.itertuples()))
+    m = pd.read_csv(F / "means.csv"); m = m[np.isclose(m.budget, .1)].set_index("task").sort_index(); m.loc["Mean"] = m.mean(); out = []
+    cols = ["scratch", "sup-all", "sup-all-x3", "sup-F", "sup-N", "sup-C", "rule", "val-select", "mix-val", "probe", "oracle"]
+    for t, r in m.iterrows():
+        top = max(round(r[k], 1) for k in cols[:-1]); out += ["\\midrule"] * (t == "Mean")
+        out.append((t if t == "Mean" else f"\\texttt{{{t}}}") + "".join(f" & \\textbf{{{r[k]:.1f}}}" if k != "oracle" and round(r[k], 1) == top else f" & {r[k]:.1f}" for k in cols) + " \\\\")
+    write("fresh_scores", "\n".join(out))
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
     fig_findings(); fig_relabel(); fig_gate(); fig_theta(); fig_budget(); fig_curves(.1, "gate_curves"); fig_curves(.05, "gate_curves5"); fig_curves(.1, "gate_curves_frozen", "gate_curves_frozen"); fig_drift()
@@ -537,4 +561,4 @@ if __name__ == "__main__":
     hyp_panels([("Gate minus pick, 1% labels", "val-select", .01, "95")], (3.25, 2.4), "h3", ("mix-val",), legend=False)
     hyp_panels([("H1: minus generalist, same total", "sup-all-x3", .05, "975"), ("H1: minus generalist, one run", "sup-all", .05, "975"), ("H2: minus fixed rule", "rule", .05, "975")],
                (6.75, 2.75), "choice5", ("val-select", "mix-val"))
-    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_posthoc(); tab_newlabels(); tab_gpfn(); tab_transfer_scores()
+    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_posthoc(); tab_newlabels(); tab_gpfn(); tab_transfer_scores(); tab_fresh()

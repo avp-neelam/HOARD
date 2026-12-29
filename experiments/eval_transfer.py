@@ -43,7 +43,7 @@ import torch.nn.functional as F
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from hoard.data import BUDGETS, CORPUS_DIR, DEV_SETS, LABEL_CH, METRIC, TEST_SETS, Graph, few_label_split, load_corpus, load_real  # noqa: E402
+from hoard.data import BUDGETS, CORPUS_DIR, DEV_SETS, FRESH_SETS, LABEL_CH, METRIC, TEST_SETS, Graph, few_label_split, load_corpus, load_real  # noqa: E402
 from hoard.models import Batch, Encoder, MixEncoder  # noqa: E402
 from hoard.objectives import Objective, label_channels, proto_logits  # noqa: E402
 
@@ -378,7 +378,7 @@ def main():
                         structure=g.meta.get("structure"), n=g.n, C=int(y.max()) + 1)
         else:
             g, y = load_real(name)
-            meta = dict(kind=kind, split="real-test" if name in TEST_SETS else "real-dev", task=name, graph=-1, dataset=name, mech="real", teacher="real",
+            meta = dict(kind=kind, split="real-test" if name in TEST_SETS else "real-fresh" if name in FRESH_SETS else "real-dev", task=name, graph=-1, dataset=name, mech="real", teacher="real",
                         structure="real", n=g.n, C=int(y.max()) + 1)
         rows = run_task(encs, g, y, meta, budgets, args.seeds if kind == "synth" else args.real_seeds, modes, device,
                         [x for x in args.baselines.split(":") if x])
