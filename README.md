@@ -27,7 +27,9 @@ Intervals are 97.5% for the generalist and rule rows, and 95% for scratch.
 The hypotheses were pre-registered ([docs/PREREG.md](docs/PREREG.md)), and two predictions failed:
 
 - **H3**: Gate does not beat Pick at 1% labels on real data (−0.15 [−0.40, 0.10]).
-- **A4c**: no gap between teacher labels and real labels remains once both are equally difficult (−0.40 [−0.62, −0.17]).
+- **A4c**: we predicted that synthetic teacher labels would still transfer better than real labels once both are equally difficult. The test came out the other
+  way (−0.40 [−0.62, −0.17]). That test compares one fixed expert with the best of eight checkpoints on test data. With the same choice on both sides (post hoc),
+  teacher labels lead by 0.3 to 0.7 points after matching, against 2.1 to 2.6 before, and mostly on one dataset (actor). Most of the gap is difficulty.
 
 **GraphPFN (A5).** Continuing GraphPFN on matched problems beats its own prior by +0.89 and mismatched problems by +0.23 in the pre-registered run (mean of two
 targets). Over five training seeds (exploratory) the differences are +0.63 [0.21, 1.05] and +0.26 [0.10, 0.42]. Matching itself helps on amazon-photo only: on
@@ -65,12 +67,13 @@ Run the scripts from the repository root. Each one lists its options at the top.
 | Problem against graph family, A1 | `scripts/02_pretrain.sh factorial`, `scripts/03_evaluate.sh factorial` | |
 | Matched against mismatched experts, A2–A3 | `scripts/02_pretrain.sh controls`, `scripts/03_evaluate.sh experts` | |
 | Relabeled real subgraphs, A4 | `scripts/01_data.sh relabel`, `scripts/03_evaluate.sh relabel` | |
+| Four more kinds of labels (development) | `newlabels` in `scripts/01_data.sh`, `02_pretrain.sh`, `03_evaluate.sh` | |
 | GraphPFN continuation, A5 | `scripts/05_graphpfn.sh setup`, `train`, `evaluate` | needs a large GPU and two environments; `SEED=1` to `4` for the other training seeds |
 
 - **Parallel runs.** `SHARDS=8` splits an evaluation into 8 processes. Adding `SHARD=3` runs only that part, for one job per part on a cluster.
 - **Restarting.** Finished work is skipped when a script is started again.
 - **Outputs.** New evaluations go to `rerun/`, so they never mix with the released files in `results/`. Test them with
-  `IN=rerun/transfer_eval bash scripts/04_analyze.sh`; the A5 test and the tables and figures still use the released files.
+  `IN=rerun/transfer_eval bash scripts/04_analyze.sh`; the A5 test, the post hoc checks and the tables and figures still use the released files.
 - **Exactness.** The corpus is deterministic. Training on a GPU is not, so expect small differences in scores.
 - **Test datasets.** The loaders refuse the 8 test datasets unless `FINAL_EVAL=1` is set, which kept them out of development. The scripts set it where needed.
 

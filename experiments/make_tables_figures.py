@@ -1,5 +1,5 @@
 """Every data figure (PDF) and table (LaTeX rows) of the paper, from the files in results/. Takes a few minutes on a laptop.
-The tests are not recomputed here: H1-H3, A1-A5 and the GraphPFN training seeds are read from results/transfer_analysis/, which the analyze_*.py scripts write.
+The tests are not recomputed here: H1-H3, A1-A5, the GraphPFN training seeds and the post hoc checks are read from results/transfer_analysis/, which the analyze_*.py scripts write.
 Computed here, descriptive or post hoc: mean scores per dataset, the best-of-three-generalists control, the robustness checks, and
 the development-only GCN and theta summaries.
   python experiments/make_tables_figures.py [--out outputs]
@@ -24,6 +24,7 @@ from analyze_mixture import table  # noqa: E402
 OUT = Path(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "outputs")
 FIG, TAB = OUT / "figures", OUT / "tables"
 B5 = Path("results/transfer_analysis/budget5")
+PH = Path("results/transfer_analysis/posthoc")
 CH, FH, EV = Path("results/transfer_analysis/confirm_heldout"), Path("results/transfer_analysis/findings_heldout"), Path("results/transfer_eval")
 EXP = dict(F="#257de0", N="#f47230", C="#00b894")            # experts
 ARM = {"val-select": "#4a3aa7", "mix-val": "#d55181"}        # ways of choosing
@@ -164,8 +165,8 @@ def hyp_panels(panels, size, name, arms, legend=True):
 
 def fig_relabel():
     g = pd.read_csv(FH / "a4ab.csv"); g = g[(g.budget == .1) & (g.dataset == "all")]
-    m = pd.read_csv(FH / "a4c.csv").set_index(["budget", "subset"]).loc[(.1, "matched pairs")]
-    fig, ax = plt.subplots(figsize=(3.25, 2.95)); y = 0; ticks = []
+    m = pd.read_csv(PH / "symmetric.csv").set_index(["budget", "subset", "selection"]).loc[(.1, "matched pairs", "best of 8, validation")]
+    fig, ax = plt.subplots(figsize=(3.25, 3.05)); y = 0; ticks = []
     ax.axvline(0, color=MUTED, lw=.8, zorder=1)
 
     def head(t):
@@ -179,8 +180,8 @@ def fig_relabel():
              "masked": "Masked SSL", "random": "Random labels"}
     for k, n in names.items():
         r = g[(g.task == "R") & (g.ckpt == k)].iloc[0]; ci(ax, y, r.gain, r.lo95, r.hi95, EXP.get(k[-1], "#8a8a8a") if k[4:] in EXP else "#8a8a8a", s=16); ticks.append((y, n)); y += 1
-    y += .3; head("Same difficulty (278 pairs)")
-    for n, v in (("Teacher, matched", m.synth_gain), ("Real, best of 8", m.best_real_gain)):
+    y += .3; head("Best of 8 on validation, matched pairs")
+    for n, v in (("Teacher, original", m.teacher_before), ("Teacher, as hard as real", m.teacher), ("Real", m.real)):
         ax.scatter(v, y, s=24, marker="D", color=INK, zorder=3); ticks.append((y, n)); y += 1
     ax.set_yticks([t[0] for t in ticks], [t[1] for t in ticks]); ax.set_ylim(y - .3, -.7); ax.set_xlim(-3, 4)
     ax.set_xlabel("Gain over training from scratch (points)", color=MUTED); clean(ax)
@@ -461,6 +462,43 @@ def tab_data():
     write("datasets", "\n".join(out))
 
 
+def tab_posthoc():
+    """Post hoc checks of experiments/analyze_posthoc.py (Dec 29): symmetric A4c, other ways to route, mixed problems."""
+    s = pd.read_csv(PH / "symmetric.csv").set_index(["selection", "budget", "subset"]); out = []
+    for k, n in (("best of 8, test", "Best of 8, on test data"), ("best of 8, validation", "Best of 8, on validation"), ("best of 3 experts, test", "Best of 3 experts, on test data"),
+                 ("best of 3 experts, validation", "Best of 3 experts, on validation")):
+        for b, l in ((.1, "10\\%"), (.01, "1\\%"), (1., "Full")):
+            r, a = s.loc[(k, b, "matched pairs")], s.loc[(k, b, "matched pairs without actor")]
+            out.append(f"{n if b == .1 else ''} & {l} & {civ(r.diff_before, r.before_lo, r.before_hi)} & {f2(r.teacher)} & {f2(r.real)} & {civ(r['diff'], r.lo95, r.hi95)} & {civ(a['diff'], a.lo95, a.hi95)} \\\\")
+        out.append("\\midrule")
+    write("symmetric", "\n".join(out[:-1]))
+    r = pd.read_csv(PH / "routing.csv").set_index(["arm", "minus", "budget", "domain"]); out = []
+    for a, n, os_ in (("rule", "Rule alone", (("sup-all-x3", "generalist, same total"), ("sup-all", "generalist, one run"), ("scratch", "scratch"))),
+                      ("top2", "Rule's top two", (("sup-all-x3", "generalist, same total"), ("sup-all", "generalist, one run"), ("rule", "rule"), ("val-select", "\\pick{}"), ("scratch", "scratch"))),
+                      ("pick+scratch", "\\pick{} with scratch", (("sup-all-x3", "generalist, same total"), ("sup-all", "generalist, one run"), ("val-select", "\\pick{}"), ("scratch", "scratch")))):
+        for i, (o, l) in enumerate(os_):
+            c = [civ(*r.loc[(a, o, b, dm), ["diff", "lo95", "hi95"]]) for dm in ("synthetic", "real") for b in (.05, .1)]
+            out.append(f"{n if i == 0 else ''} & {l} & " + " & ".join(c) + " \\\\")
+        out.append("\\midrule")
+    write("routing", "\n".join(out[:-1]))
+    m = pd.read_csv(PH / "mixed.csv").set_index(["task", "budget", "arm", "minus"]); out = []
+    for t, n in (("FN", "Feat.\\ + neigh."), ("NC", "Neigh.\\ + contr.")):
+        for b in (.01, .05, .1):
+            c = [civ(*m.loc[(t, b, a, o), ["diff", "lo95", "hi95"]]) for a, o in (("val-select", "sup-all-x3"), ("val-select", "sup-all"), ("mix-val", "sup-all-x3"), ("mix-val", "sup-all"), ("mix-val", "val-select"))]
+            out.append(f"{n if b == .01 else ''} & {b * 100:.0f}\\% & " + " & ".join(c) + " \\\\")
+        out.append("\\midrule")
+    write("mixed", "\n".join(out[:-1]))
+
+
+def tab_newlabels():
+    """Four more labeling mechanisms on development graphs (exploratory)."""
+    p, out = dev_means("synth_v2"), []
+    for v, n in (("S", "Structure"), ("L", "Propagated, neighbors agree"), ("H", "Propagated, neighbors differ"), ("M", "Mixture of views")):
+        x = p.xs((.1, v + "0"), level=("budget", "task")); mis = x[[f"sup-{o}" for o in "SLHM" if o != v]].mean(axis=1)
+        out.append(f"{n} & {len(x)}" + "".join(f" & {civ(*interval([(x[f'sup-{v}'] - o).values], .95))}" for o in (mis, x["sup-all"], x["random"], x["scratch"])) + " \\\\")
+    write("newlabels", "\n".join(out))
+
+
 def tab_gpfn():
     """A5 over five training seeds (amendment 5, exploratory; experiments/analyze_a5_seeds.py). Seed 0 is the pre-registered run."""
     D = Path("results/transfer_analysis/a5_seeds"); arms = ["generic", "matched", "mismatched"]
@@ -488,4 +526,4 @@ if __name__ == "__main__":
     hyp_panels([("Gate minus pick, 1% labels", "val-select", .01, "95")], (3.25, 2.4), "h3", ("mix-val",), legend=False)
     hyp_panels([("H1: minus generalist, same total", "sup-all-x3", .05, "975"), ("H1: minus generalist, one run", "sup-all", .05, "975"), ("H2: minus fixed rule", "rule", .05, "975")],
                (6.75, 2.75), "choice5", ("val-select", "mix-val"))
-    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_gpfn()
+    tab_main(); tab_main5(); tab_scores(); tab_bestof3(); tab_robust(); tab_variants(); tab_alignment(); tab_factorial(); tab_relabel(); tab_gcn(); tab_data(); tab_posthoc(); tab_newlabels(); tab_gpfn()

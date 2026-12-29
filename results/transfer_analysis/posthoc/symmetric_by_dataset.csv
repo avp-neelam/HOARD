@@ -1,0 +1,41 @@
+selection,dataset,pairs,diff
+pre-registered,actor,75,0.400329
+pre-registered,amazon-photo,6,-0.104877
+pre-registered,citeseer,15,0.25032
+pre-registered,coauthor-cs,8,-1.190459
+pre-registered,facebook,18,0.03644
+pre-registered,lastfm-asia,8,-1.083822
+pre-registered,minesweeper,73,-1.229076
+pre-registered,tolokers,75,-0.484043
+"best of 8, test",actor,75,0.728354
+"best of 8, test",amazon-photo,6,-0.094939
+"best of 8, test",citeseer,15,0.834411
+"best of 8, test",coauthor-cs,8,-0.198831
+"best of 8, test",facebook,18,0.718583
+"best of 8, test",lastfm-asia,8,-0.00989
+"best of 8, test",minesweeper,73,-0.300118
+"best of 8, test",tolokers,75,0.440086
+"best of 3 experts, test",actor,75,2.42904
+"best of 3 experts, test",amazon-photo,6,-0.06523
+"best of 3 experts, test",citeseer,15,1.370395
+"best of 3 experts, test",coauthor-cs,8,-0.228253
+"best of 3 experts, test",facebook,18,0.718455
+"best of 3 experts, test",lastfm-asia,8,-0.499631
+"best of 3 experts, test",minesweeper,73,-0.433667
+"best of 3 experts, test",tolokers,75,0.254039
+"best of 8, validation",actor,75,0.893997
+"best of 8, validation",amazon-photo,6,-0.021691
+"best of 8, validation",citeseer,15,1.244941
+"best of 8, validation",coauthor-cs,8,0.362738
+"best of 8, validation",facebook,18,0.502413
+"best of 8, validation",lastfm-asia,8,-0.238162
+"best of 8, validation",minesweeper,73,-0.28848
+"best of 8, validation",tolokers,75,0.259464
+"best of 3 experts, validation",actor,75,1.998084
+"best of 3 experts, validation",amazon-photo,6,0.058846
+"best of 3 experts, validation",citeseer,15,1.724504
+"best of 3 experts, validation",coauthor-cs,8,0.05693
+"best of 3 experts, validation",facebook,18,0.500045
+"best of 3 experts, validation",lastfm-asia,8,-0.694696
+"best of 3 experts, validation",minesweeper,73,-0.645256
+"best of 3 experts, validation",tolokers,75,0.074564

@@ -1,0 +1,17 @@
+domain,config,seconds,ratio
+synthetic,scratch,0.99,1.0
+synthetic,sup-all,0.99,1.0
+synthetic,sup-F,1.0,1.020324
+synthetic,sup-N,0.98,0.991102
+synthetic,sup-C,0.99,1.0
+synthetic,pick,2.98,3.080727
+synthetic,mix-val,4.6,4.853137
+synthetic,mix-avg,2.47,2.632932
+real,scratch,0.54,1.0
+real,sup-all,0.51,1.034741
+real,sup-F,0.635,1.210127
+real,sup-N,0.505,1.021508
+real,sup-C,0.57,1.132704
+real,pick,1.68,3.473757
+real,mix-val,2.34,4.833587
+real,mix-avg,1.255,2.649467

@@ -4,6 +4,7 @@
 #   bash scripts/02_pretrain.sh controls    random labels, contrastive, masked features, in-context
 #   bash scripts/02_pretrain.sh factorial   view x graph family (A1)
 #   bash scripts/02_pretrain.sh gcn         the same checkpoints with a GCN encoder
+#   bash scripts/02_pretrain.sh newlabels   experts for the four further kinds of labels               needs 01 newlabels
 source "$(dirname "$0")/common.sh"
 # pretrain <folder> <config> <name> [more arguments]
 pretrain() { local run=$1 cfg=$2 name=$3; shift 3
@@ -16,5 +17,6 @@ case "$1" in
       pretrain expF sup-$v sup-${v}_sage_community --structures sbm,hsbm
       pretrain expF sup-$v sup-${v}_sage_hub-spatial --structures pa,geo; done ;;
   gcn) for c in sup-F sup-N sup-C sup-all random contrastive masked; do pretrain expG $c ${c}_gcn --backbone gcn; done ;;
-  *) echo "usage: $0 hoard | controls | factorial | gcn"; exit 2 ;;
+  newlabels) for c in S L H M real all2; do pretrain expR sup-$c sup-${c}_sage --corpus data/corpus_v2; done ;;
+  *) echo "usage: $0 hoard | controls | factorial | gcn | newlabels"; exit 2 ;;
 esac
