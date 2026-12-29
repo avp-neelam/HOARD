@@ -2,6 +2,8 @@
 
 Code and results for **How to Pretrain Your GNN: Keep the Experts Ready, Let the Task Decide**.
 
+![Teaser Image](teaser.png)
+
 How should a graph neural network be pretrained when its downstream task is not known yet? What transfers is mainly the *kind of
 problem* a model has learned, not the graphs it has seen. HOARD therefore pretrains one small expert per kind of problem and lets
 the target's own labels decide which to use.
